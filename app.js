@@ -86,12 +86,25 @@
       el("div", { class: "subjects" }, cards));
   }
 
-  function showSubject(s) {
+  function showSubject(s, topic) {
     session = null;
     const st = subjectStats(s);
     const p = progress[s.id] || {};
-    const wrongQs = s.questions.filter((q) => p[q.n] === false);
-    const unseenQs = s.questions.filter((q) => p[q.n] === undefined);
+    const topics = [...new Set(s.questions.map((q) => q.topic).filter(Boolean))];
+    if (topic && !topics.includes(topic)) topic = null;
+    const pool = topic ? s.questions.filter((q) => q.topic === topic) : s.questions;
+    const wrongQs = pool.filter((q) => p[q.n] === false);
+    const unseenQs = pool.filter((q) => p[q.n] === undefined);
+
+    let topicPicker = null;
+    if (topics.length > 1) {
+      const select = el("select", { class: "topic-select",
+        onchange: (e) => showSubject(s, e.target.value || null) },
+        el("option", { value: "" }, `Все темы (${s.questions.length})`),
+        topics.map((t) => el("option", { value: t, selected: t === topic },
+          `${t} (${s.questions.filter((q) => q.topic === t).length})`)));
+      topicPicker = el("label", { class: "topic-label" }, "Тема:", select);
+    }
     const shuffleOpts = el("input", { type: "checkbox", id: "shuffleOpts" });
     const opt = () => ({ shuffleOptions: shuffleOpts.checked });
 
@@ -106,10 +119,11 @@
         el("h1", {}, `${s.icon || "📘"} ${s.title}`),
         el("p", { class: "subtitle" },
           `Всего ${st.total} · верно ${st.correct} · с ошибкой ${st.wrong} · не решали ${st.total - st.correct - st.wrong}`),
+        topicPicker,
         el("div", { class: "modes" },
-          mode("▶ Все вопросы по порядку", `${s.questions.length} вопросов, с №1`, s.questions),
-          mode("🔀 Все вопросы вперемешку", "Случайный порядок", shuffle(s.questions)),
-          mode("📝 Пробный тест на 25 вопросов", "Случайные 25 вопросов, в конце оценка", shuffle(s.questions).slice(0, 25)),
+          mode("▶ Все вопросы по порядку", `${pool.length} вопросов, с №${pool[0].n}`, pool),
+          mode("🔀 Все вопросы вперемешку", "Случайный порядок", shuffle(pool)),
+          mode(`📝 Пробный тест на ${Math.min(25, pool.length)} вопросов`, "Случайные вопросы, в конце оценка", shuffle(pool).slice(0, 25)),
           mode("🆕 Только нерешённые", `${unseenQs.length} шт.`, unseenQs),
           mode("❌ Работа над ошибками", `${wrongQs.length} шт., где вы ошиблись последний раз`, shuffle(wrongQs)),
           el("button", { class: "btn", type: "button", onclick: () => showList(s) },
@@ -175,6 +189,7 @@
           el("span", {}, `${session.title} · вопрос ${index + 1} из ${items.length}`),
           el("span", {}, `верно ${right} из ${done}`)),
         el("div", { class: "bar" }, el("span", { style: `width:${(done / items.length) * 100}%;background:var(--accent)` })),
+        q.topic && el("div", { class: "topic-tag" }, q.topic),
         el("div", { class: "question" }, `№${q.n}. ${q.q}`),
         el("div", { class: "options" }, optionButtons),
         feedback,

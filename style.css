@@ -115,7 +115,20 @@ h1 { font-size: 26px; margin: 0 0 6px; }
 }
 .btn-primary:hover:not(:disabled) { background: #3e58d6; border-color: #3e58d6; }
 
-.link { background: none; border: none; color: var(--accent); padding: 0; margin-bottom: 14px; }
+.topic-label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 14px; }
+.topic-select {
+  font: inherit;
+  color: var(--text);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  max-width: 100%;
+}
+.topic-tag { margin-top: 12px; font-size: 13px; color: var(--accent); }
+.topic-tag + .question { margin-top: 4px; }
+
+.link {background: none; border: none; color: var(--accent); padding: 0; margin-bottom: 14px; }
 
 /* Quiz */
 .quiz-head {
