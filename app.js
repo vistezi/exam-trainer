@@ -71,6 +71,13 @@
       return;
     }
     const cards = SUBJECTS.map((s) => {
+      if (s.study) {
+        return el("button", { class: "subject-card", type: "button", onclick: () => showStudy(s) },
+          el("div", { class: "icon" }, s.icon || "📘"),
+          el("div", { class: "name" }, s.title),
+          el("div", { class: "meta" },
+            `${s.questions.length} ${plural(s.questions.length, "предложение", "предложения", "предложений")} · только просмотр`));
+      }
       const st = subjectStats(s);
       const pct = Math.round((st.correct / st.total) * 100);
       return el("button", { class: "subject-card", type: "button", onclick: () => showSubject(s) },
@@ -86,7 +93,38 @@
       el("div", { class: "subjects" }, cards));
   }
 
+  // Study-only subject: sentences with the gaps already filled in and highlighted.
+  function showStudy(s) {
+    session = null;
+    const search = el("input", { type: "search", placeholder: "Поиск по предложениям…", class: "search" });
+    const list = el("div", { class: "panel study-list" });
+
+    function sentence(q) {
+      const parts = q.q.split("_____");
+      const node = el("div", { class: "study-row" }, el("span", { class: "study-n" }, q.n + "."));
+      parts.forEach((p, i) => {
+        node.append(p);
+        if (i < q.fill.length) node.append(el("mark", { class: "fill" }, q.fill[i]));
+      });
+      return node;
+    }
+    function draw() {
+      const term = search.value.trim().toLowerCase();
+      const qs = s.questions.filter((q) => !term ||
+        (q.q + " " + q.fill.join(" ")).toLowerCase().includes(term));
+      list.replaceChildren(...(qs.length ? qs.map(sentence) : [el("p", { class: "empty" }, "Ничего не найдено")]));
+    }
+    search.addEventListener("input", draw);
+    draw();
+    render(
+      el("button", { class: "link", type: "button", onclick: showHome }, "← Все предметы"),
+      el("h1", {}, `${s.icon || "📘"} ${s.title}`),
+      el("p", { class: "subtitle" }, "Правильные ответы вставлены в пропуски и выделены зелёным."),
+      search, list);
+  }
+
   function showSubject(s, topic) {
+    if (s.study) { showStudy(s); return; }
     session = null;
     const st = subjectStats(s);
     const p = progress[s.id] || {};

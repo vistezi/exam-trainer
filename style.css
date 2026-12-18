@@ -128,6 +128,26 @@ h1 { font-size: 26px; margin: 0 0 6px; }
 .topic-tag { margin-top: 12px; font-size: 13px; color: var(--accent); }
 .topic-tag + .question { margin-top: 4px; }
 
+.search {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  margin-bottom: 16px;
+}
+.study-list { padding: 8px 18px; }
+.study-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.study-row:last-child { border-bottom: none; }
+.study-n { color: var(--muted); margin-right: 8px; font-size: 14px; }
+mark.fill {
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
 .link {background: none; border: none; color: var(--accent); padding: 0; margin-bottom: 14px; }
 
 /* Quiz */
